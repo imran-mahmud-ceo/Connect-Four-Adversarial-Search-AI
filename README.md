@@ -4,8 +4,6 @@
 
 A reproducible, command-line **Connect Four** implementation that compares four AI evaluation strategies using **depth-limited Minimax with Alpha-Beta pruning**. Play against an AI, run AI-vs-AI tournaments, inspect search metrics, and regenerate the included experiment figures.
 
-![Connect Four board and game tree](figures/figure_01_game_and_tree.png)
-
 ## Features
 
 - Standard 6×7 Connect Four rules, gravity-based moves, and horizontal, vertical, and diagonal win detection.
@@ -14,7 +12,7 @@ A reproducible, command-line **Connect Four** implementation that compares four 
   - **H1 — Balanced Window Count:** evaluates open lines and penalizes opponent threats.
   - **H2 — Playable Threat Priority:** prioritizes immediate playable wins and blocks.
   - **H3 — Central Positional Control:** values central-column control and connected patterns.
-  - **H4 — Tactical Hybrid with Fork Detection:** combines window evaluation, playable threats, and fork opportunities.
+  - **H4 — Tactical Hybrid with Winning-Cell Threats:** combines open-window evaluation with distinct playable winning-cell threats.
 - Human-vs-AI terminal gameplay and AI-vs-AI round-robin tournaments.
 - CSV logs, per-pair summaries, aggregate heuristic summaries, experiment metadata, and colour figures.
 - Unit tests and GitHub Actions CI.
@@ -87,8 +85,6 @@ The included dataset contains **600 recorded matches**: 100 matches for each of 
 
 Score is `(wins + 0.5 × draws) / games × 100`. These are the outcomes in the supplied recorded experiment at depth 3. Newly executed tournaments may differ if search depth, seed, implementation, or settings change.
 
-![Heuristic comparison](figures/figure_04_pairwise_results.png)
-
 **Human-vs-AI results are not pre-filled.** `results/human_vs_ai_score_sheet.csv` is a blank template. Record only outcomes from actual human games.
 
 ## Project structure
@@ -129,6 +125,10 @@ Score is `(wins + 0.5 × draws) / games × 100`. These are the outcomes in the s
 ## Reproducibility and validation
 
 See [VALIDATION.md](VALIDATION.md) for test coverage, experiment checks, and interpretation notes. The core project has no third-party runtime dependencies.
+
+## Figures
+
+Run `python create_figures.py` to generate five colour diagrams under `figures/`. The PNGs are generated artifacts and are not required to run gameplay, tournaments, or tests.
 
 ## License
 
