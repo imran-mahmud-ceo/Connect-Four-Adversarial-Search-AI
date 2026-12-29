@@ -229,7 +229,7 @@ HEURISTIC_NAMES = {
     "H1": "Balanced Window Count",
     "H2": "Playable Threat Priority",
     "H3": "Central Positional Control",
-    "H4": "Tactical Hybrid with Fork Detection",
+    "H4": "Tactical Hybrid with Winning-Cell Threats",
 }
 
 
