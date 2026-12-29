@@ -11,7 +11,7 @@ HEURISTICS = {
     "H1": "Balanced Window Count",
     "H2": "Playable Threat Priority",
     "H3": "Central Positional Control",
-    "H4": "Tactical Hybrid with Winning-Cell Threats",
+    "H4": "Tactical Hybrid with Fork Detection",
 }
 PAIR_ORDER = [
     ("H1", "H2"), ("H1", "H3"), ("H1", "H4"),
