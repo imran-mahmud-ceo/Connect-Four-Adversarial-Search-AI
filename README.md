@@ -81,7 +81,7 @@ The included dataset contains **600 recorded matches**: 100 matches for each of 
 | H1 — Balanced Window Count | 93 | 159 | 48 | 0.585 | 39.00% |
 | H2 — Playable Threat Priority | 114 | 109 | 77 | 1.046 | 50.83% |
 | H3 — Central Positional Control | 182 | 85 | 33 | 2.141 | 66.17% |
-| H4 — Tactical Hybrid with Fork Detection | 96 | 132 | 72 | 0.727 | 44.00% |
+| H4 — Tactical Hybrid with Winning-Cell Threats | 96 | 132 | 72 | 0.727 | 44.00% |
 
 Score is `(wins + 0.5 × draws) / games × 100`. These are the outcomes in the supplied recorded experiment at depth 3. Newly executed tournaments may differ if search depth, seed, implementation, or settings change.
 
