@@ -21,8 +21,8 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Local human-vs-AI game logs
+# Local human-vs-AI move logs
 results/human_vs_ai_game_log.csv
 
-# Generated figures (run create_figures.py to regenerate)
+# Optional raster exports (tracked SVGs are the source figures)
 figures/*.png

@@ -2,28 +2,50 @@
 
 [![Tests](https://github.com/imran-mahmud-ceo/Connect-Four-Adversarial-Search-AI/actions/workflows/tests.yml/badge.svg)](https://github.com/imran-mahmud-ceo/Connect-Four-Adversarial-Search-AI/actions/workflows/tests.yml)
 
-A reproducible, command-line **Connect Four** implementation that compares four AI evaluation strategies using **depth-limited Minimax with Alpha-Beta pruning**. Play against an AI, run AI-vs-AI tournaments, inspect search metrics, and regenerate the included experiment figures.
+A command-line **Connect Four** game and AI experimentation project built around **Minimax search with Alpha-Beta pruning**. Play against an AI, compare four evaluation heuristics, run a full AI-vs-AI round-robin tournament, inspect match-level data, and regenerate the diagrams.
 
-## Features
+## Project overview
 
-- Standard 6×7 Connect Four rules, gravity-based moves, and horizontal, vertical, and diagonal win detection.
-- Minimax adversarial search with Alpha-Beta pruning and configurable look-ahead depth.
-- Four interchangeable heuristic evaluators:
-  - **H1 — Balanced Window Count:** evaluates open lines and penalizes opponent threats.
-  - **H2 — Playable Threat Priority:** prioritizes immediate playable wins and blocks.
-  - **H3 — Central Positional Control:** values central-column control and connected patterns.
-  - **H4 — Tactical Hybrid with Winning-Cell Threats:** combines open-window evaluation with distinct playable winning-cell threats.
-- Human-vs-AI terminal gameplay and AI-vs-AI round-robin tournaments.
-- CSV logs, per-pair summaries, aggregate heuristic summaries, experiment metadata, and colour figures.
-- Unit tests and GitHub Actions CI.
+The game uses a standard 6-row × 7-column board. Players alternate dropping pieces into columns; the first player to connect four pieces horizontally, vertically, or diagonally wins.
+
+The AI searches future moves with depth-limited Minimax. Alpha-Beta pruning skips branches that cannot change the selected Minimax decision at the current search depth. Four heuristic functions estimate the value of non-terminal board states:
+
+| ID | Heuristic | Main idea |
+|---|---|---|
+| H1 | Balanced Window Count | Scores open two- and three-piece windows and penalizes opponent threats. |
+| H2 | Playable Threat Priority | Gives extra weight to immediately playable winning and blocking threats. |
+| H3 | Central Positional Control | Values central columns and connected patterns with central potential. |
+| H4 | Tactical Hybrid with Winning-Cell Threats | Combines open-window scoring with distinct playable winning-cell threats. |
+
+## Figures
+
+### Board state and adversarial game tree
+
+![Connect Four board and Minimax game tree](figures/figure_01_game_and_tree.svg)
+
+### Search pipeline
+
+![Minimax and Alpha-Beta search pipeline](figures/figure_05_search_pipeline.svg)
+
+### Recorded heuristic comparison
+
+![Heuristic score comparison](figures/figure_03_heuristic_scores.svg)
+
+### Pairwise tournament outcomes
+
+![Pairwise AI tournament results](figures/figure_04_pairwise_results.svg)
+
+A sample board position is also included in [figure_02_sample_game_board.svg](figures/figure_02_sample_game_board.svg).
 
 ## Requirements
 
-- Python **3.10+**.
-- Gameplay, tournaments, aggregation, and tests use only the Python standard library.
-- Matplotlib is optional and only needed to regenerate figures.
+- Python **3.10 or newer**.
+- Gameplay, tournaments, aggregation, tests, and SVG figure generation use only the Python standard library.
+- No third-party package installation is required.
 
 ## Quick start
+
+Clone the repository and enter the project directory:
 
 ```bash
 git clone https://github.com/imran-mahmud-ceo/Connect-Four-Adversarial-Search-AI.git
@@ -31,17 +53,17 @@ cd Connect-Four-Adversarial-Search-AI
 python --version
 ```
 
-No installation is required for the core game.
+### Play human vs AI
 
-### Play against AI
+Example: play as Red against H3 with a search depth of 3 plies:
 
 ```bash
 python connect_four_assignment.py --human --heuristic H3 --human-colour red --depth 3
 ```
 
-Choose `H1`, `H2`, `H3`, or `H4`, and choose `red` or `yellow` as the human colour. Enter a column from **1 to 7** when prompted; enter `q` to quit. Completed games are appended to `results/human_vs_ai_game_log.csv` locally (the log is ignored by Git).
+Available heuristics are `H1`, `H2`, `H3`, and `H4`. Choose the human colour as `red` or `yellow`. Enter a column number from `1` to `7` when prompted; enter `q` to quit. Completed games are logged locally to `results/human_vs_ai_game_log.csv`. This local gameplay log is excluded from Git.
 
-### Run the AI tournament
+### Run an AI-vs-AI tournament
 
 Run 100 games for each of the six unordered heuristic pairings (600 games total):
 
@@ -49,15 +71,17 @@ Run 100 games for each of the six unordered heuristic pairings (600 games total)
 python connect_four_assignment.py --tournament --games 100 --depth 3 --out results
 ```
 
-The tournament writes match-level records, heuristic summaries, and experiment metadata into `results/`.
+The tournament creates a match-level CSV, heuristic summary, and experiment metadata inside `results/`.
 
-### Rebuild the included experiment summaries
+### Validate and rebuild the supplied experiment summaries
 
-The repository tracks the ten source chunks for the recorded tournament. Rebuild consolidated CSVs and validate pair counts/colour balance with:
+The repository includes the fixed 600-match reference dataset in compressed CSV form. Run:
 
 ```bash
 python aggregate_results.py
 ```
+
+The script checks the match count, all six pairings, 100 games per pairing, and a 50/50 Red-seat balance for both heuristics. It then rebuilds the uncompressed match CSV and summary files under `results/`.
 
 ### Run tests
 
@@ -65,16 +89,17 @@ python aggregate_results.py
 python -m unittest discover -s . -p "test_*.py" -v
 ```
 
-### Regenerate colour figures (optional)
+### Regenerate the colour diagrams
+
+Generate the five scalable SVG diagrams (no additional packages required):
 
 ```bash
-python -m pip install -r requirements-figures.txt
 python create_figures.py
 ```
 
-## Included AI-vs-AI experiment
+## Recorded AI-vs-AI experiment
 
-The included dataset contains **600 recorded matches**: 100 matches for each of the six heuristic pairings. Each heuristic participates in 300 matches. Within every pairing, Red/Yellow seats are balanced (50 games per heuristic in each colour).
+The tracked dataset contains **600 recorded matches**: 100 for each of the six heuristic pairings. Each heuristic participates in 300 matches. In each pairing, each heuristic plays Red 50 times and Yellow 50 times.
 
 | Heuristic | Wins | Losses | Draws | Win/Loss ratio | Score |
 |---|---:|---:|---:|---:|---:|
@@ -83,53 +108,59 @@ The included dataset contains **600 recorded matches**: 100 matches for each of 
 | H3 — Central Positional Control | 182 | 85 | 33 | 2.141 | 66.17% |
 | H4 — Tactical Hybrid with Winning-Cell Threats | 96 | 132 | 72 | 0.727 | 44.00% |
 
-Score is `(wins + 0.5 × draws) / games × 100`. These are the outcomes in the supplied recorded experiment at depth 3. Newly executed tournaments may differ if search depth, seed, implementation, or settings change.
+Score is calculated as:
 
-**Human-vs-AI results are not pre-filled.** `results/human_vs_ai_score_sheet.csv` is a blank template. Record only outcomes from actual human games.
+`100 × (wins + 0.5 × draws) / games`
+
+These are the outcomes stored in the supplied reference dataset at search depth 3. New tournaments can produce different outcomes if the search depth, implementation, or random tie-breaking seed changes. The raw recorded dataset is `results/ai_vs_ai_match_results.csv.gz`.
+
+**Human-vs-AI results are not fabricated or pre-filled.** `results/human_vs_ai_score_sheet.csv` is a blank template. Record results only after playing actual human-vs-AI games.
 
 ## Project structure
 
 ```text
 .
-├── .github/workflows/tests.yml
-├── connect_four_assignment.py
-├── run_tournament_chunk.py
-├── aggregate_results.py
-├── test_connect_four.py
-├── create_figures.py
-├── requirements.txt
-├── requirements-figures.txt
-├── VALIDATION.md
+├── .github/
+│   └── workflows/
+│       └── tests.yml
 ├── figures/
-└── results/
-    ├── ai_vs_ai_match_results.csv
-    ├── pairwise_summary.csv
-    ├── heuristic_summary.csv
-    ├── experiment_metadata.json
-    ├── human_vs_ai_score_sheet.csv
-    └── chunks/
+│   ├── figure_01_game_and_tree.svg
+│   ├── figure_02_sample_game_board.svg
+│   ├── figure_03_heuristic_scores.svg
+│   ├── figure_04_pairwise_results.svg
+│   └── figure_05_search_pipeline.svg
+├── results/
+│   ├── ai_vs_ai_match_results.csv.gz
+│   ├── experiment_metadata.json
+│   ├── heuristic_summary.csv
+│   ├── human_vs_ai_score_sheet.csv
+│   └── pairwise_summary.csv
+├── aggregate_results.py
+├── connect_four_assignment.py
+├── create_figures.py
+├── requirements-figures.txt
+├── requirements.txt
+├── run_tournament_chunk.py
+├── test_connect_four.py
+└── VALIDATION.md
 ```
 
 ## Command-line options
 
 | Option | Description |
 |---|---|
-| `--human` | Play one human-vs-AI game |
-| `--heuristic {H1,H2,H3,H4}` | Select the AI heuristic in human mode |
-| `--human-colour {red,yellow}` | Select the human piece colour |
-| `--tournament` | Run the AI-vs-AI round-robin tournament |
-| `--games N` | Games per heuristic pairing (default: 100) |
-| `--depth N` | Minimax look-ahead depth in plies (default: 3) |
-| `--out DIRECTORY` | Output directory (default: `results`) |
+| `--human` | Start one human-vs-AI game. |
+| `--heuristic {H1,H2,H3,H4}` | Select the AI heuristic for human mode. |
+| `--human-colour {red,yellow}` | Select the human piece colour. |
+| `--tournament` | Run the AI-vs-AI round-robin tournament. |
+| `--games N` | Number of games per heuristic pairing (default: 100). |
+| `--depth N` | Minimax look-ahead depth in plies (default: 3; supported range: 1–8). |
+| `--out DIRECTORY` | Output directory (default: `results`). |
 
-## Reproducibility and validation
+## Validation and limitations
 
-See [VALIDATION.md](VALIDATION.md) for test coverage, experiment checks, and interpretation notes. The core project has no third-party runtime dependencies.
-
-## Figures
-
-Run `python create_figures.py` to generate five colour diagrams under `figures/`. The PNGs are generated artifacts and are not required to run gameplay, tournaments, or tests.
+See [VALIDATION.md](VALIDATION.md) for test coverage and experiment-data checks. The current tests cover board initialization, gravity-based placement, horizontal/vertical/diagonal wins, and legal move selection for each heuristic. The human-vs-AI score sheet remains blank until real matches are played.
 
 ## License
 
-No open-source license is currently attached. Standard copyright restrictions apply unless a license is added; contact the repository owner for reuse permission.
+No open-source license is currently included. The repository is public for viewing and learning; standard copyright restrictions apply unless a license is added.

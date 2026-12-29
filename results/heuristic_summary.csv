@@ -1,0 +1,5 @@
+heuristic,wins,losses,draws,games,win_loss_ratio,score_percentage,red_games,red_wins,yellow_games,yellow_wins,average_moves_per_game,average_nodes_per_game,average_alpha_beta_cutoffs_per_game
+H1,93,159,48,300,0.585,39.00,150,58,150,35,27.81,2962.98,357.37
+H2,114,109,77,300,1.046,50.83,150,46,150,68,31.31,3125.36,370.64
+H3,182,85,33,300,2.141,66.17,150,110,150,72,27.37,2740.40,341.80
+H4,96,132,72,300,0.727,44.00,150,44,150,52,31.33,3102.14,371.00

@@ -1,0 +1,17 @@
+{
+  "game": "Standard Connect Four (6 rows x 7 columns)",
+  "algorithm": "Depth-limited Minimax with Alpha-Beta pruning",
+  "depth_plies": 3,
+  "games_per_pair": 100,
+  "pairings": 6,
+  "total_games": 600,
+  "seat_balance": "For every pairing, each heuristic played Red in 50 games and Yellow in 50 games.",
+  "tie_breaking": "Reproducible seeded random selection among equally-valued root moves.",
+  "seed_scheme": "4383 + (pair_index * 4 + second_heuristic_index) * 100 + game_index_zero_based",
+  "heuristics": {
+    "H1": "Balanced Window Count",
+    "H2": "Playable Threat Priority",
+    "H3": "Central Positional Control",
+    "H4": "Tactical Hybrid with Winning-Cell Threats"
+  }
+}

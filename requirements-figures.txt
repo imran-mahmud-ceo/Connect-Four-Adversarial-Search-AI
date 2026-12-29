@@ -1,1 +1,1 @@
-matplotlib>=3.7
+# Figure generation uses only the Python standard library.

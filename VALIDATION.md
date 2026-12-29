@@ -1,31 +1,39 @@
 # Validation and experiment data
 
-## Test suite
+## Automated tests
 
-Run:
+Run the suite with:
 
 ```bash
 python -m unittest discover -s . -p "test_*.py" -v
 ```
 
-The tests cover empty-board initialization, gravity-based piece placement, horizontal, vertical and diagonal win detection, and legal move selection for all four heuristics.
+The tests cover board initialization, gravity-based piece placement, horizontal/vertical/diagonal win detection, and legal move selection for all four heuristics. GitHub Actions runs the tests on Python 3.10, 3.11, and 3.12.
 
-## Recorded tournament data
+## Recorded AI-vs-AI dataset
 
-The tracked AI-vs-AI dataset contains 600 match rows across six unordered pairings. Each pairing contains 100 rows and uses a balanced Red/Yellow seat rotation (50 games per heuristic in each colour). Each heuristic therefore participates in 300 matches.
-
-To rebuild consolidated match data and summaries from the retained source chunks and run consistency assertions:
+The fixed reference dataset is stored at `results/ai_vs_ai_match_results.csv.gz`. Rebuild the uncompressed 600-row match CSV, pairwise summary, heuristic summary, and experiment metadata with:
 
 ```bash
 python aggregate_results.py
 ```
 
-The aggregation script checks total records, pairings, games per pairing, and colour balance.
+The aggregation script checks 600 rows, six unordered pairings, 100 games per pairing, and a 50/50 Red-seat balance for the two heuristics in every pairing.
 
-## Human-vs-AI data
+## Human-vs-AI results
 
-`results/human_vs_ai_score_sheet.csv` is a blank template, not an experimental result. Record outcomes only after playing actual human-vs-AI games. Interactive games append a detailed local log to `results/human_vs_ai_game_log.csv`; that local log is excluded from Git.
+`results/human_vs_ai_score_sheet.csv` is a blank template, not a set of experimental results. Record only outcomes from actual human-vs-AI games. Interactive play writes a local move log to `results/human_vs_ai_game_log.csv`; this local log is excluded from Git.
+
+## Figures
+
+The five scalable vector diagrams are stored in `figures/`. Regenerate them from the tracked results and metadata with:
+
+```bash
+python create_figures.py
+```
+
+The SVG generator uses only the Python standard library.
 
 ## Reproducibility notes
 
-Tournament outcomes depend on search depth and seeded tie-breaking. New runs may produce different results. The included summaries correspond to the recorded depth-3 dataset.
+The included results are a fixed reference experiment using depth-limited Minimax at three plies with seeded tie-breaking. New tournaments may produce different outcomes if the search depth, seed, or implementation changes.

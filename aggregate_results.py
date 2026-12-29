@@ -11,7 +11,7 @@ HEURISTICS = {
     "H1": "Balanced Window Count",
     "H2": "Playable Threat Priority",
     "H3": "Central Positional Control",
-    "H4": "Tactical Hybrid with Fork Detection",
+    "H4": "Tactical Hybrid with Winning-Cell Threats",
 }
 PAIR_ORDER = [
     ("H1", "H2"), ("H1", "H3"), ("H1", "H4"),
@@ -21,9 +21,7 @@ PAIR_ORDER = [
 
 def load_matches():
     if not MATCH_FILE.exists():
-        raise FileNotFoundError(
-            f"Missing {MATCH_FILE}. Download/keep the tracked compressed tournament dataset."
-        )
+        raise FileNotFoundError(f"Missing reference dataset: {MATCH_FILE}")
     with gzip.open(MATCH_FILE, "rt", newline="", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
@@ -37,15 +35,15 @@ def validate_matches(rows):
         if row["red_heuristic"] not in HEURISTICS or row["yellow_heuristic"] not in HEURISTICS:
             raise ValueError(f"Unknown heuristic in match row: {row}")
     if set(by_pair) != {f"{a}_vs_{b}" for a, b in PAIR_ORDER}:
-        raise ValueError("Dataset does not contain exactly the six expected heuristic pairings.")
+        raise ValueError("Dataset does not contain exactly the six expected pairings.")
     for pair, games in by_pair.items():
         if len(games) != 100:
             raise ValueError(f"{pair}: expected 100 games; found {len(games)}")
-        a, b = pair.split("_vs_")
-        a_red = sum(game["red_heuristic"] == a for game in games)
-        b_red = sum(game["red_heuristic"] == b for game in games)
-        if (a_red, b_red) != (50, 50):
-            raise ValueError(f"{pair}: expected 50 Red seats per heuristic; found {a_red}/{b_red}")
+        first, second = pair.split("_vs_")
+        first_red = sum(game["red_heuristic"] == first for game in games)
+        second_red = sum(game["red_heuristic"] == second for game in games)
+        if (first_red, second_red) != (50, 50):
+            raise ValueError(f"{pair}: expected 50 Red seats per heuristic; found {first_red}/{second_red}")
     return by_pair
 
 
@@ -60,12 +58,11 @@ def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
     matches = load_matches()
     by_pair = validate_matches(matches)
-
-    match_fields = [
+    fields = [
         "pair", "game_number", "red_heuristic", "yellow_heuristic",
         "winner", "winner_heuristic", "moves", "nodes", "alpha_beta_cutoffs",
     ]
-    write_csv(RESULTS / "ai_vs_ai_match_results.csv", match_fields, matches)
+    write_csv(RESULTS / "ai_vs_ai_match_results.csv", fields, matches)
 
     totals = {
         h: dict(wins=0, losses=0, draws=0, games=0, red_games=0, yellow_games=0,
@@ -90,8 +87,7 @@ def main():
                 totals[first]["draws"] += 1
                 totals[second]["draws"] += 1
 
-            red = game["red_heuristic"]
-            yellow = game["yellow_heuristic"]
+            red, yellow = game["red_heuristic"], game["yellow_heuristic"]
             totals[red]["red_games"] += 1
             totals[yellow]["yellow_games"] += 1
             if winner == red:
@@ -145,11 +141,11 @@ def main():
         "seat_balance": "Within every pairing, each heuristic played Red 50 times and Yellow 50 times.",
         "tie_breaking": "Reproducible seeded selection among equally-valued root moves.",
         "heuristics": HEURISTICS,
-        "human_vs_ai": "No human results are included; use the blank score sheet and record real games.",
+        "human_vs_ai": "No human results are included; use the blank score sheet and record actual games.",
     }
     (RESULTS / "experiment_metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-    print(f"Validated {len(matches)} AI-vs-AI matches in six 100-game pairings.")
-    print("Rebuilt the CSV match log, pairwise summary, heuristic summary, and experiment metadata.")
+    print(f"Validated {len(matches)} matches in six 100-game pairings.")
+    print("Rebuilt match CSV, pairwise summary, heuristic summary, and experiment metadata.")
 
 
 if __name__ == "__main__":
